@@ -3,27 +3,31 @@
 
 export const projects = [
   {
-    "id": 4,
+    "id": 5,
     "slug": "mini-chris-box",
-    "title": "Power Analyzer Utility",
-    "subtitle": "A network attached power analyzer",
+    "title": "Mini Chris Box",
+    "subtitle": "Smart Rocket Payload Power Control and Management",
     "year": 2025,
-    "type": "github-only",
-    "github": "https://github.com/aram-ap/pyg-engine",
+    "type": "detailed",
+    "github": "https://github.com/aram-ap/NASA-RockSatX-2025",
+    "external": "https://www.nasa.gov/wallops/stem/rocksatx/",
     "tech": [
-      "Python",
-      "PyGame",
-      "Game Engine"
+      "PCB Design",
+      "KiCad",
+      "CAD",
+      "Embedded",
+      "Microcontrollers",
+      "Networking"
     ],
-    "category": "Backend",
-    "gradientId": "forest",
-    "featuredImage": "/images/projects/rsx25/mini-chris-box-interface.png",
-    "excerpt": "A network attached power analyzer and control utility for the 'Mini Chris Box' power tool built for the NASA RockSat-X '25 mission.",
-    "progress": "completed",
-    "dateStarted": "2025-6-15",
-    "dateEnd": "2025-7-19",
+    "category": "IoT",
+    "gradientId": "fire",
+    "featuredImage": null,
+    "excerpt": "Built for the NASA RockSat-X 2025 mission, I built a control box capable of high resolution power reading, scripted on/off timers, and network control.",
+    "progress": "in-progress",
+    "dateStarted": "2024-12-28",
+    "dateEnd": "2025-07-19",
     "slideshows": [],
-    "content": "\n# Example GitHub Project\n\nA simple utility library that demonstrates the GitHub-only project type. This project will only show a button to view it on GitHub.\n\n"
+    "content": "\n# Mini Chris Box (V5)\n\nStill building this page,\n\nYou can find the link to the microcontroller code [Here](https://github.com/aram-ap/MiniChrisBoxPowerAnalyzer/tree/main/Arduino/ChrisJrBoxV3)\n\nKiCad files and CAD files will be added shortly.\nThanks for your patience!\n"
   },
   {
     "id": 2,
@@ -55,6 +59,29 @@ export const projects = [
     "dateEnd": "2025-08-12",
     "slideshows": [],
     "content": "\n# NASA RockSat-X 2025\n\n## Mission Overview\n\nServing as Electrical Lead for NASA's RockSat-X 2025 mission, building upon the 2024 flight with enhanced payload capabilities, improved electrical systems. This mission features advanced sensing capabilities and more sophisticated data acquisition systems.\n\nAs Electrical Lead, I'm responsible for all electrical subsystems, power distribution, signal conditioning, embedded programming, and ensuring electromagnetic compatibility for the harsh space environment.\n\nLead development of the A.T.L.A.S - Advanced Three-Dimensional LiDAR Apparatus for Space. The ATLAS is a topographic 3D scanning system developed to identify and model the outer shell of space vehicles, used for identifying structural anomolies and damage during space flight. Utilizes an infrared time-of-flight sensor, MEMS mirror, and rotating mirror assembly which extends outwards at apogee.\n\n## Leadership & Team\n\n**Electrical Team Lead** - Leading development of all electrical systems, managing PCB design, system integration, and testing protocols for space-qualified hardware.\n\n- Coordinating electrical design with mechanical and software teams\n- Implementing rigorous testing and qualification procedures\n- Writing code for all embedded microcontroller systems\n- Managing component selection for space environment reliability\n- Establishing design standards and review processes\n\n## Technical Systems\n\nDesigning and implementing next-generation electrical systems for enhanced scientific capabilities, including:\n\n- Multi-layer PCB design for high-speed digital systems\n- Low-noise analog front-end for sensitive measurements\n- Redundant power distribution and protection systems\n- High-reliability connectors and cable assemblies\n- EMI shielding and grounding for space environment\n\n## Innovation & Improvements\n\nBuilding on lessons learned from 2024, implementing significant improvements and new technologies for enhanced mission capabilities:\n\n- Advanced power management with smart switching systems\n- Improved signal conditioning for higher accuracy measurements\n- Enhanced fault detection and autonomous recovery systems\n- Modular design for rapid integration and testing\n- Next-generation data acquisition with higher sampling rates\n"
+  },
+  {
+    "id": 4,
+    "slug": "power-analyzer-utility",
+    "title": "Power Analyzer Utility",
+    "subtitle": "A network attached power analyzer",
+    "year": 2025,
+    "type": "github-only",
+    "github": "https://github.com/aram-ap/pyg-engine",
+    "tech": [
+      "Python",
+      "PyGame",
+      "Game Engine"
+    ],
+    "category": "Backend",
+    "gradientId": "forest",
+    "featuredImage": "/images/projects/rsx25/mini-chris-box-interface.png",
+    "excerpt": "A network attached power analyzer and control utility for the 'Mini Chris Box' power tool built for the NASA RockSat-X '25 mission.",
+    "progress": "completed",
+    "dateStarted": "2025-6-15",
+    "dateEnd": "2025-7-3",
+    "slideshows": [],
+    "content": "\n# Example GitHub Project\n\nA simple utility library that demonstrates the GitHub-only project type. This project will only show a button to view it on GitHub.\n\n"
   },
   {
     "id": 3,
