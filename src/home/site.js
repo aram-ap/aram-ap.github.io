@@ -128,6 +128,40 @@ FR.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); 
 FR.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const r = FR.getBoundingClientRect(), m = Sky.S.m, a = e.clientX - r.left, b5 = e.clientY - r.top; if (m[0] < -999) { m[0] = a; m[1] = b5; } m[0] += (a - m[0]) * .4; m[1] += (b5 - m[1]) * .4; Sky.S.want = 1; }); FR.addEventListener('pointerleave', () => Sky.S.want = 0);
 setInterval(() => { const q = $('#clk'); if (q) q.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }, 1000);
 /* command line inside the preview */
-const cmd = $('#cmd'), cout = $('#cout'), cin = $('#cin'); function openC() { if (!state.cli) return; cmd.classList.add('open'); cout.textContent = 'goto <section>   open <project>   ls   boot   blog   resume   help   (Esc closes)'; cin.value = ''; cin.focus(); } function closeC() { cmd.classList.remove('open'); }
-$('#cform').onsubmit = e => { e.preventDefault(); const [v, ...a] = cin.value.trim().toLowerCase().split(/\s+/), q = a.join(' '); cin.value = ''; if (v === 'blog' || v === 'resume' || v === 'projects') { location.href = { blog: '/blog/', resume: '/aram-aprahamian-resume.pdf', projects: '/projects/' }[v]; return; } if (v === 'boot' || v === 'reboot') { closeC(); if (!HOME) { location.href = '/?boot'; return; } playOpening(); return; } if (v === 'ls') cout.textContent = PROJECTS.map(p => p.id).join('   '); else if (v === 'goto' && q && go(q)) closeC(); else if (v === 'open') { const i = q ? PROJECTS.findIndex(p => p.id === q || p.name.toLowerCase().includes(q)) : -1; if (i < 0) cout.textContent = `No project called "${q}". Type ls to see them all.`; else { closeC(); if (!HOME) { location.href = PROJECTS[i].page; return; } if (PROJECTS[i].id === 'daredevil' && go('daredevil')) return; pickP?.(i); go('projects'); } } else cout.textContent = v === 'help' || !v ? 'goto ' + ['home', ...shownSecs()].join('|') + '\nopen <project>\nls          list projects\nprojects    all projects page\nboot        replay the opening\nblog        writing\nresume      PDF resume' : v === 'goto' ? `No section called "${q}".` : `Unknown command "${v}". Type help for the list.`; };
+const cmd = $('#cmd'), cout = $('#cout'), cin = $('#cin'); function openC() { if (!state.cli) return; cmd.classList.add('open'); cin.value = ''; hintC(); cin.focus(); } function closeC() { cmd.classList.remove('open'); if (document.activeElement === cin) { cin.blur(); PV.focus({ preventScroll: true }); } }
+function runC(line) { const [v, ...a] = line.trim().toLowerCase().split(/\s+/), q = a.join(' '); cin.value = ''; if (v === 'blog' || v === 'resume' || v === 'projects') { location.href = { blog: '/blog/', resume: '/aram-aprahamian-resume.pdf', projects: '/projects/' }[v]; return; } if (v === 'boot' || v === 'reboot') { closeC(); if (!HOME) { location.href = '/?boot'; return; } playOpening(); return; } if (v === 'ls') cout.textContent = PROJECTS.map(p => p.id).join('   '); else if (v === 'goto' && q && go(q)) closeC(); else if (v === 'open') { const i = q ? PROJECTS.findIndex(p => p.id === q || p.name.toLowerCase().includes(q)) : -1; if (i < 0) cout.textContent = `No project called "${q}". Type ls to see them all.`; else { closeC(); if (!HOME) { location.href = PROJECTS[i].page; return; } if (PROJECTS[i].id === 'daredevil' && go('daredevil')) return; pickP?.(i); go('projects'); } } else cout.textContent = v === 'help' || !v ? 'goto ' + ['home', ...shownSecs()].join('|') + '\nopen <project>\nls          list projects\nprojects    all projects page\nboot        replay the opening\nblog        writing\nresume      PDF resume' : v === 'goto' ? `No section called "${q}".` : `Unknown command "${v}". Type help for the list.`; };
+// hints and completion: Tab or ↓ to move, Tab fills, Enter runs, tap runs
+const CMDS = [['goto', 'jump to a section', 1], ['open', 'show a project', 1], ['ls', 'list projects'], ['projects', 'all projects page'], ['blog', 'writing'], ['resume', 'PDF resume'], ['boot', 'replay the opening'], ['help', 'all commands']];
+let hl = [], hi = -1, typed = '';
+function cands(line) {
+  const m = line.replace(/^\s+/, '').toLowerCase().match(/^(\S*)(\s+(.*))?$/) || ['', ''], v = m[1], arg = m[2] !== undefined, q = (m[3] || '').trim();
+  if (!arg) return CMDS.filter(c => c[0].startsWith(v)).map(c => ({ v: c[0] + (c[2] ? ' ' : ''), k: c[0], d: c[1], n: v.length, more: !!c[2] }));
+  if (v === 'goto') return ['home', ...shownSecs()].filter(k => k.startsWith(q)).map(k => ({ v: 'goto ' + k, k, d: '', n: q.length }));
+  if (v === 'open') { const word = p => p.name.toLowerCase().split(/[^a-z0-9]+/).some(w => w.startsWith(q)); return [...PROJECTS.filter(p => p.id.startsWith(q)), ...PROJECTS.filter(p => !p.id.startsWith(q) && word(p))].map(p => ({ v: 'open ' + p.id, k: p.id, d: p.name.toLowerCase() === p.id ? '' : p.name, n: p.id.startsWith(q) ? q.length : 0 })); }
+  return [];
+}
+function hintC(keep) {
+  const box = $('#chint'), line = keep ? typed : (typed = cin.value); if (!keep) { hl = cands(line); hi = -1; }
+  // a finished command needs no hint for itself
+  if (hl.length === 1 && hl[0].v.trim() === line.trim().toLowerCase() && !hl[0].more) hl = [];
+  box.innerHTML = hl.map((c, i) => `<button type="button" role="option" tabindex="-1" data-i="${i}" aria-selected="${i === hi}" class="${i === hi ? 'on' : ''}"><b>${c.k.slice(0, c.n)}</b>${c.k.slice(c.n)}${c.d ? `<span>${c.d}</span>` : ''}</button>`).join('');
+  if (keep) return; cout.textContent = line.trim() ? '' : matchMedia('(pointer: coarse)').matches ? 'Tap a command, or type one.' : 'Tab completes   ↑ ↓ choose   Enter runs   Esc closes';
+  cout.hidden = !cout.textContent;
+}
+function fillC(c, run) { cin.value = c.v; if (run && !c.more) { runC(c.v); if (cmd.classList.contains('open')) hintC(); } else { hintC(); cin.focus(); } }
+$('#cform').onsubmit = e => { e.preventDefault(); if (hi >= 0 && hl[hi]) return fillC(hl[hi], true); cout.textContent = ''; runC(cin.value); if (!cmd.classList.contains('open')) return; const msg = cout.textContent; hintC(); if (msg) { cout.textContent = msg; cout.hidden = false; } };
+cin.addEventListener('input', () => hintC());
+cin.addEventListener('keydown', e => {
+  if (e.key === 'Tab') {
+    e.preventDefault(); if (!hl.length) return;
+    if (hl.length === 1) return fillC(hl[0]);
+    // first Tab fills the shared prefix; after that Tab cycles
+    const pre = hl.map(c => c.v).reduce((a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(0, i); });
+    if (hi < 0 && pre.length > cin.value.length) { cin.value = pre; return hintC(); }
+    hi = (hi + (e.shiftKey ? -1 : 1) + hl.length) % hl.length; hintC(true); cin.value = hl[hi].v; return;
+  }
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hl.length) { e.preventDefault(); hi = hi < 0 ? (e.key === 'ArrowDown' ? 0 : hl.length - 1) : (hi + (e.key === 'ArrowDown' ? 1 : -1) + hl.length) % hl.length; hintC(true); cin.value = hl[hi].v; }
+});
+$('#chint').addEventListener('pointerdown', e => e.preventDefault()); // keep the keyboard up on phones
+$('#chint').addEventListener('click', e => { const b = e.target.closest('button'); if (b) fillC(hl[+b.dataset.i], true); });
 function playOpening() { PV.scrollTop = 0; sync(); if (state.opening === 'none') return; PowerOn.start({ board: BOARDS[state.opening], target: $('#cur'), lines: state.bootText ? BOOT : [], font: '"Plex Mono",monospace', frame: [36, 12, 36, 12], root: FR, ink: state.ink, red: state.accent, bg: state.bg, speed: state.openSpeed }); }

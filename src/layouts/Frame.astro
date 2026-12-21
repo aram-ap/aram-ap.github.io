@@ -50,7 +50,7 @@ const fullTitle = page === 'home' ? title : `${title} · Aram Aprahamian`;
     <div id="pv" tabindex="-1">
       <main id="site"><slot /></main>
     </div>
-    <div id="cmd"><output id="cout"></output><form id="cform"><label for="cin">:</label><input id="cin" autocomplete="off" spellcheck="false" aria-label="Command"></form></div>
+    <div id="cmd"><output id="cout"></output><div id="chint" role="listbox" aria-label="Suggestions"></div><form id="cform"><label for="cin">:</label><input id="cin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Command" aria-controls="chint"></form></div>
     <div id="bot"></div><div id="crt" hidden></div><div id="grain" hidden></div>
   </div>
 </body>
