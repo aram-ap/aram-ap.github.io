@@ -8,6 +8,8 @@ import '@fontsource/jetbrains-mono/600.css';
 import '../styles/base.css';
 import '../home/site.css';
 import comboSrc from '../home/combo.js?raw';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 interface Props { title: string; description: string; page?: string; image?: string; type?: string }
 const { title, description, page = 'page', image = '/og.jpg', type = 'website' } = Astro.props;
@@ -15,6 +17,8 @@ const c = JSON.parse(comboSrc.slice(comboSrc.indexOf('{'), comboSrc.lastIndexOf(
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // first paint before the script runs; vars() in site.js then sets the full set
 const style = Object.entries({ bg0: c.bg, sf0: c.surface, ink0: c.ink, mu0: c.mute, ln0: c.line, ac0: c.accent, on0: '#1c1c1e', fh: `"${c.fontHead}"`, fb: `"${c.fontBody}"`, hs: c.headScale, ns: c.heroScale, bs: c.bodySize + 'px', tr: c.tracking + 'em', hc: c.caseing, gap: c.gap + 'px', pad: c.pad + 'px', rad: c.radius + 'px', fill: c.fill * 100 + '%', hw: 400, lh: .98, fk: .92 }).map(([k, v]) => `--${k}:${v}`).join(';');
+// cache-busting: GitHub Pages caches files for hours, so the bundle's URL changes with its content
+const appV = createHash('sha256').update(readFileSync('public/home/app.js')).digest('hex').slice(0, 10);
 const fullTitle = page === 'home' ? title : `${title} · Aram Aprahamian`;
 ---
 <!DOCTYPE html>
@@ -36,7 +40,7 @@ const fullTitle = page === 'home' ? title : `${title} · Aram Aprahamian`;
   <meta property="og:image" content={new URL(image, Astro.site)}>
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <script is:inline src="/home/app.js" defer></script>
+  <script is:inline src={`/home/app.js?v=${appV}`} defer></script>
 </head>
 <body data-page={page}>
   <a class="skip" href="#pv">Skip to content</a>
