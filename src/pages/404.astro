@@ -1,0 +1,17 @@
+---
+import Frame from '../layouts/Frame.astro';
+import Pane from '../components/Pane.astro';
+---
+<Frame page="404" title="Page not found" description="This page doesn't exist.">
+  <section class="sc on page"><div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">~</a><span>/</span><span>404</span></nav>
+    <Pane name="dmesg" focus>
+      <h1 class="sr">Page not found</h1>
+      <h2 aria-hidden="true">404<em>page not found.</em></h2>
+      <pre class="panic">[    0.000000] <b>Kernel panic - not syncing:</b> VFS: unable to mount this page
+[    0.000001] The address you asked for doesn't exist, or it moved.
+[    0.000002] Rebooting to a safe place…</pre>
+      <div class="linkrow" style="margin-top:22px"><a class="btn hot" href="/"><span>Go home</span></a><a class="btn" href="/projects/"><span>Projects</span></a></div>
+    </Pane>
+  </div></section>
+</Frame>

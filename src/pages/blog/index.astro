@@ -1,0 +1,20 @@
+---
+import Frame from '../../layouts/Frame.astro';
+import Pane from '../../components/Pane.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+---
+<Frame page="blog" title="Blog" description="Writing by Aram Aprahamian.">
+  <section class="sc on page"><div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">~</a><span>/</span><span>blog</span></nav>
+    <Pane name="ls ~/blog" focus>
+      <h2>blog<em>notes and write-ups.</em></h2>
+      <div class="led">
+        {posts.map(p => (
+          <a class="lr" href={`/blog/${p.id}/`}><h3>{p.data.title}</h3><p>{p.data.summary}</p><span class="dim"><time datetime={fmt(p.data.date)}>{fmt(p.data.date)}</time></span></a>
+        ))}
+      </div>
+    </Pane>
+  </div></section>
+</Frame>

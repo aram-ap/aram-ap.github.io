@@ -1,0 +1,44 @@
+---
+import Frame from '../../layouts/Frame.astro';
+import Pane from '../../components/Pane.astro';
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((p, i) => ({ params: { slug: p.id }, props: { p, prev: all[i - 1], next: all[i + 1] } }));
+}
+const { p, prev, next } = Astro.props;
+const { Content } = await render(p);
+const d = p.data;
+---
+<Frame page="projects" title={d.title} description={d.summary} type="article">
+  <section class="sc on page"><div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">~</a><span>/</span><a href="/projects/">projects</a><span>/</span><span>{p.id}</span></nav>
+    <div class="cols">
+      <Pane name={`${p.id}/README.md`} focus>
+        <h1 class="sr">{d.title}</h1>
+        <h2 aria-hidden="true">{d.title}<em>{d.role}, {d.year}</em></h2>
+        <p class="lede">{d.summary}</p>
+        <div class="prose"><Content /></div>
+      </Pane>
+      <div class="aside">
+        {d.cover && <Pane name="cover" class="flush"><Image src={d.cover} alt={d.coverAlt ?? ''} class="cover" widths={[360, 720]} sizes="340px" /></Pane>}
+        <Pane name="info">
+          <dl class="kv">
+            <dt>role</dt><dd>{d.role}</dd>
+            {d.team && <><dt>team</dt><dd>{d.team}</dd></>}
+            <dt>year</dt><dd>{d.year}</dd>
+            <dt>status</dt><dd>{d.status === 'ongoing' ? 'Ongoing' : 'Complete'}</dd>
+          </dl>
+          <div class="tags" aria-label="Built with">{d.stack.map(s => <span>{s}</span>)}</div>
+          {d.links.length > 0 && <div class="linkrow" style="margin-top:18px">{d.links.map((l, i) => <a class:list={['btn', { hot: i === 0 }]} href={l.url}><span>{l.label}</span></a>)}</div>}
+        </Pane>
+      </div>
+    </div>
+    <nav class="pnav" aria-label="More projects">
+      {prev && <a href={`/projects/${prev.id}/`}><small>← previous</small>{prev.data.title}</a>}
+      {next && <a class="nx" href={`/projects/${next.id}/`}><small>next →</small>{next.data.title}</a>}
+    </nav>
+  </div></section>
+</Frame>

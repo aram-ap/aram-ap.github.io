@@ -75,3 +75,7 @@ debug/
 # Local dev files
 *.local
 
+
+# Astro
+.astro/
+public/home/app.js

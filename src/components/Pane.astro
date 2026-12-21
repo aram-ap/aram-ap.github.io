@@ -1,0 +1,6 @@
+---
+/* A block in the site's style: corner brackets and a file-name title bar (styles in src/home/site.css). */
+interface Props { name?: string; focus?: boolean; class?: string }
+const { name, focus = false, class: cls = '' } = Astro.props;
+---
+<div class:list={['pane', cls, { focus }]}>{name && <span class="t"><i>{name}</i></span>}<div class="in"><slot /></div></div>

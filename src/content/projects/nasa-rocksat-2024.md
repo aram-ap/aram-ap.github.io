@@ -1,163 +1,56 @@
 ---
-id: 1
-slug: nasa-rocksat-2024
-title: NASA RockSat-X 2024
-subtitle: Software Lead | Suborbital Research Mission
-year: 2024
-type: detailed
-github: https://github.com/aram-ap/COCRockSatX2024
-external: https://www.nasa.gov/wallops/stem/rocksatx/
-tech: ["C++", "Python", "Arduino", "Embedded Systems", "Real-time Programming", "Sensor Integration", "Data Logging", "Flight Software", "Mission Planning", "Testing & Validation"]
-category: "Space & Aerospace"
-gradientId: space
-excerpt: "Led software development for NASA's RockSat-X suborbital research mission, designing flight software systems and coordinating with hardware teams to ensure mission success."
-progress: completed
-dateStarted: "2023-09-15"
-dateEnd: "2024-08-15"
-slideshows: [
-  {
-    id: "mission-overview",
-    title: "Mission Overview",
-    slides: [
-      {
-        image: "/images/projects/rsx24/rsx24_payload.jpeg",
-        imageTitle: "Payload Experiment",
-        imageCaption: "View of the RockSat-X 2024 Experiment",
-        content: {
-          title: "Payload",
-          description: "Our three-capsule payload experiment",
-          points: [
-            "Real-time data monitoring and collection",
-            "Sulfur Dioxide, Accelerometer, and Altimeter Sensors",
-            "Radio Communications",
-            "Post-flight data recovery"
-          ]
-        }
-      },
-      {
-        image: "/images/projects/rsx24/rsx24_data.png",
-        imageTitle: "Flight Software Data Collection",
-        imageCaption: "Sample data collected before launch from a capsule",
-        content: {
-          title: "Flight Software Development",
-          description: "The core of our mission was the flight software that controlled all onboard systems. We developed fault-tolerant systems that could operate reliably in the harsh space environment.",
-          points: [
-            "Embedded C++ programming for microcontrollers",
-            "Real-time operating system implementation",
-            "Fault detection and recovery systems",
-            "Comprehensive testing and simulation"
-          ]
-        }
-      },
-      {
-        image: "/images/projects/rsx24/rsx24_post_test.jpg",
-        imageTitle: "",
-        imageCaption: "",
-        content: {
-          title: "On-Site Testing",
-          description: "Right after the first of many various tests-power system testing. High tensions all around, but we passed!",
-          points: [
-          ]
-        }
-      },
-      {
-        image: "/images/projects/rsx24/rsx24_integrated.jpg",
-        imageTitle: "Team Collaboration",
-        imageCaption: "Working with NASA engineers and students at NASA Wallops Flight Facility",
-        content: {
-          title: "Team Leadership & Collaboration",
-          description: "Leading a team of 8 students while collaborating with NASA engineers taught me invaluable lessons in project management and technical communication (Not all seen in image).",
-          points: [
-            "Code review and quality assurance",
-            "Cross-functional team coordination",
-            "Documentation and knowledge transfer"
-          ]
-        }
-      }
-    ]
-  },
-  {
-    id: "launch-day",
-    title: "Launch Day",
-    slides: [
-      {
-        image: "/images/projects/rsx24/rsx24_launch.jpeg",
-        imageTitle: "Launch Day",
-        imageCaption: "Day of experiment launch",
-        content: {
-          title: "The Launch",
-          description: "At around 5 in the morning, the NASA Wallops Terrier-Improved Malemute sounding rocket launched, achieving over 150 km of altitude.",
-          points: [ ] }
-      },
-      {
-        image: "/images/projects/rsx24/rsx24_testing.jpg",
-        imageTitle: "Preparations for Vibration Testing",
-        imageCaption: "Experiments are exposed on the bottom as preparations are made for vibration testing",
-        content: {
-          title: "Testing & Validation",
-          description: "Every component underwent extensive testing to ensure reliability in the harsh space environment.",
-          points: [
-            "Thermal vacuum testing",
-            "Vibration and shock testing",
-            "EMI/EMC compliance testing",
-            "Software stress testing"
-          ]
-        }
-      },
-      {
-        image: "/images/projects/rsx24/rsx24_twitter.jpeg",
-        imageTitle: "",
-        imageCaption: "",
-        content: {
-          title: "NASA Twitter",
-          description: "Find me on NASA Wallops' Twitter Page!",
-        }
-      }
-    ]
-  }
-]
+title: RockSat-X 2024
+summary: Lead software engineer for a three-capsule NASA RockSat-X payload, launched on a sounding rocket from Wallops Flight Facility to over 150 km.
+year: "2024"
+role: Lead software engineer
+team: Software team of eight
+stack: [C++, Arduino, Python, Embedded systems, Telemetry]
+order: 4
+status: complete
+links:
+  - { label: GitHub, url: "https://github.com/aram-ap/COCRockSatX2024" }
+  - { label: NASA RockSat-X, url: "https://www.nasa.gov/wallops/stem/rocksatx/" }
+cover: ./img/rsx24_launch.jpeg
+coverAlt: The sounding rocket lifting off before dawn at Wallops
 ---
-# NASA RockSat-X 2024
 
-## Mission Overview
+At 19, I led the software team for our college's RockSat-X payload. It flew on a NASA Terrier-Improved Malemute sounding rocket from Wallops Flight Facility, reaching over 150 km, with three capsules designed to deploy and collect atmospheric data.
 
-As a 19-year-old college student, stepping up to lead the software team for NASA's RockSat-X project was both daunting and exhilarating. We developed a payload for a suborbital research mission launching from Wallops Flight Facility, aimed at studying atmospheric and space environments with a deployable capsule reaching over 100km in altitude.
+I designed and wrote the flight software, worked closely with the hardware team, and led a software team of eight while balancing it with my classes.
 
-In my role as Software Lead, I designed and implemented the flight software systems, collaborated closely with hardware teams, and focused on ensuring reliability in the demanding space environment. There were tough moments balancing this with my coursework, but pushing through taught me invaluable lessons in resilience.
+![The payload: three capsules around a central structure](./img/rsx24_payload.jpeg)
 
-<!-- slideshow:mission-overview:buttons -->
+## Flight software
 
-## Leadership Role
+- Real-time data collection from sulfur dioxide sensors, accelerometers and altimeters, with radio telemetry to the ground.
+- Fault detection and recovery, so one failing sensor or capsule couldn't stop the rest.
+- Autonomous experiment control and logging for the whole flight.
+- Simulations to test the software before it ever saw hardware.
 
-**Software Team Lead** - I guided a team of 8 fellow students, establishing coding standards, review processes, and development workflows while navigating the pressures of college life.
+![One of the three capsules, open, with its electronics inside](./img/rsx24_capsule.jpg)
 
-- Introduced agile practices to meet the rigorous space mission timeline—it took some trial and error, but it kept us on track
-- Implemented code review protocols and testing frameworks that prevented major issues
-- Collaborated with NASA engineers, an experience that was equal parts intimidating and inspiring
-- Delivered flight-ready software on schedule, despite the occasional all-nighter
+![A sample of logged capsule data: one JSON line per reading with sulfur dioxide, humidity, temperature and pressure](./img/rsx24_data.png)
 
-## Technical Achievements
+## Leading the team
 
-Creating software resilient enough for suborbital flight conditions was a steep learning curve—I dove deep into embedded systems and fault tolerance. Here's what we accomplished:
+- Set coding standards, code review and a testing process that caught problems before integration.
+- Used a short, regular planning cycle to keep to NASA's schedule.
+- Worked alongside NASA engineers at Wallops during integration and testing.
 
-- Real-time data acquisition and telemetry systems built to withstand extreme vibrations
-- A fault-tolerant architecture that maintained operations even under stress
-- Autonomous experiment control and data logging for the flight duration
-- Ground communication protocols that required meticulous refinement
-- Pre-flight simulation environments for thorough testing and validation
+![Our team with the integrated payload at Wallops](./img/rsx24_integrated.jpg)
 
-## Mission Completion
+![A NASA hangar at Wallops Flight Facility, with a sounding rocket mounted on the wall](./img/rsx24_wallops.jpg)
 
-The 2024 RockSat-X mission achieved its core objectives, but we faced a setback with the radio antennas breaking during launch—it was disappointing.
+## Testing
 
-- Successfully deployed one of three capsules
-- Failure to collect data due to antenna breakage
-- Unforseen failure in radio systems
-- Lots of learning
+Every part went through power, vibration and software stress tests before flight.
 
-<!-- slideshow:launch-day:buttons -->
+![The rocket section being prepared for vibration testing, with the experiments exposed at the bottom](./img/rsx24_testing.jpg)
 
-## Technical Learnings
+![Right after the first power test. We passed.](./img/rsx24_post_test.jpg)
 
-This mission taught me invaluable lessons about the intersection of software engineering and aerospace systems. The experience shaped my understanding of reliable system design and the importance of thorough testing.
+## Launch and results
 
+The rocket launched at about 5 in the morning. One of the three capsules deployed, but the radio antennas broke during launch, so we couldn't collect its data. It was disappointing, and it taught me more about designing for failure than anything that went right. I took those lessons into [RockSat-X 2025](/projects/nasa-rocksat-2025/).
+
+![NASA Wallops' post about the RockSat-X experiments, with a photo of me working on our payload](./img/rsx24_twitter.jpeg)

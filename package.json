@@ -1,63 +1,32 @@
 {
-  "name": "aram-ap.github.io",
-  "version": "1.0.0",
+  "name": "apra-dev",
+  "version": "2.0.0",
+  "private": true,
   "type": "module",
-  "main": "index.js",
-  "scripts": {
-    "dev": "npm run build-blog && npm run build-projects && vite",
-    "build": "npm run build-blog && npm run build-projects && vite build",
-    "postbuild": "node scripts/copy404.js",
-    "preview": "vite preview",
-    "add-post": "node scripts/add-blog-post.js",
-    "build-blog": "node scripts/build-blog.js",
-    "build-projects": "node scripts/build-projects.js",
-    "create-post": "node scripts/create-blog-post.js",
-    "watch-content": "node scripts/watch-content.js",
-    "dev-with-watch": "node scripts/dev-with-watch.js",
-    "test-watcher": "node scripts/test-watcher.js"
-  },
+  "description": "Aram Aprahamian's personal site, apra.dev",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/aram-ap/aram-ap.github.io.git"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/aram-ap/aram-ap.github.io/issues"
+  "engines": {
+    "node": ">=22.23.4"
   },
-  "homepage": "https://github.com/aram-ap/aram-ap.github.io#readme",
-  "description": "",
+  "scripts": {
+    "home": "node scripts/build-home.mjs",
+    "dev": "npm run home && astro dev",
+    "build": "npm run home && astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
   "dependencies": {
-    "@codemirror/commands": "^6.8.1",
-    "@codemirror/language": "^6.11.2",
-    "@codemirror/language-data": "^6.5.1",
-    "@codemirror/search": "^6.5.11",
-    "@codemirror/state": "^6.5.2",
-    "@codemirror/theme-one-dark": "^6.1.3",
-    "@codemirror/view": "^6.38.1",
-    "@emailjs/browser": "^4.4.1",
-    "@monaco-editor/react": "^4.7.0",
-    "@replit/codemirror-vim": "^6.3.0",
-    "@vitejs/plugin-react": "^4.7.0",
-    "framer-motion": "^12.23.7",
-    "markdown": "^0.5.0",
-    "monaco-vim": "^0.4.2",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "react-icons": "^5.5.0",
-    "react-markdown": "^10.1.0",
-    "react-resizable-panels": "^3.0.3",
-    "react-router-dom": "^7.7.0",
-    "react-syntax-highlighter": "^15.6.1",
-    "styled-components": "^6.1.19",
-    "vite": "^7.0.5"
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/pixelify-sans": "^5.3.1",
+    "astro": "^7.5.2"
   },
   "devDependencies": {
-    "@types/react": "^19.1.8",
-    "@types/react-dom": "^19.1.6",
-    "gh-pages": "^6.3.0",
-    "gray-matter": "^4.0.3",
-    "typescript": "^5.8.3"
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
   }
 }

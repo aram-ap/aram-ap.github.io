@@ -1,0 +1,22 @@
+---
+import Frame from '../../layouts/Frame.astro';
+import Pane from '../../components/Pane.astro';
+import { getCollection, render } from 'astro:content';
+export async function getStaticPaths() {
+  return (await getCollection('blog')).map(p => ({ params: { slug: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const { Content } = await render(p);
+const date = p.data.date.toISOString().slice(0, 10);
+---
+<Frame page="blog" title={p.data.title} description={p.data.summary} type="article">
+  <section class="sc on page"><div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">~</a><span>/</span><a href="/blog/">blog</a><span>/</span><span>{p.id}</span></nav>
+    <Pane name={`${p.id}.md`} focus>
+      <h1 class="sr">{p.data.title}</h1>
+      <h2 aria-hidden="true">{p.data.title}<em><time datetime={date}>{date}</time></em></h2>
+      <div class="tags">{p.data.tags.map(t => <span>{t}</span>)}</div>
+      <div class="prose" style="margin-top:24px"><Content /></div>
+    </Pane>
+  </div></section>
+</Frame>

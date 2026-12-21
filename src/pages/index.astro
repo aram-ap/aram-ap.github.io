@@ -1,0 +1,16 @@
+---
+import Frame from '../layouts/Frame.astro';
+import { getCollection } from 'astro:content';
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+<Frame page="home" title="Aram Aprahamian · flight computers, embedded and GPU software" description="Aram Aprahamian designs flight computers and writes embedded and GPU software. Computer science at UC Santa Cruz. Projects include DareDevil, two NASA RockSat-X payloads and pyg-engine.">
+  <noscript>
+    <section class="sc on page"><div class="wrap">
+      <h1>Aram Aprahamian</h1>
+      <p class="lede">I design flight computers, write embedded and GPU software, and build tools for the terminal. Computer science at UC Santa Cruz.</p>
+      <h2>Projects</h2>
+      <ul>{projects.map(p => <li><a href={`/projects/${p.id}/`}>{p.data.title}</a>: {p.data.summary}</li>)}</ul>
+      <p><a href="/blog/">Blog</a> · <a href="/aram-aprahamian-resume.pdf">Resume</a> · <a href="mailto:aram@apra.dev">aram@apra.dev</a> · <a href="https://github.com/aram-ap">GitHub</a> · <a href="https://www.linkedin.com/in/aram-aprahamian">LinkedIn</a></p>
+    </div></section>
+  </noscript>
+</Frame>

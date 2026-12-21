@@ -1,0 +1,53 @@
+---
+/* Every page sits in the same frame as the homepage: tmux-style tabs on top, a status line below,
+   the dithered black hole behind, and content scrolling in between. The runtime is public/home/app.js. */
+import '@fontsource/pixelify-sans/400.css';
+import '@fontsource/pixelify-sans/600.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/600.css';
+import '../styles/base.css';
+import '../home/site.css';
+import comboSrc from '../home/combo.js?raw';
+
+interface Props { title: string; description: string; page?: string; image?: string; type?: string }
+const { title, description, page = 'page', image = '/og.jpg', type = 'website' } = Astro.props;
+const c = JSON.parse(comboSrc.slice(comboSrc.indexOf('{'), comboSrc.lastIndexOf('}') + 1));
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// first paint before the script runs; vars() in site.js then sets the full set
+const style = Object.entries({ bg0: c.bg, sf0: c.surface, ink0: c.ink, mu0: c.mute, ln0: c.line, ac0: c.accent, on0: '#1c1c1e', fh: `"${c.fontHead}"`, fb: `"${c.fontBody}"`, hs: c.headScale, ns: c.heroScale, bs: c.bodySize + 'px', tr: c.tracking + 'em', hc: c.caseing, gap: c.gap + 'px', pad: c.pad + 'px', rad: c.radius + 'px', fill: c.fill * 100 + '%', hw: 400, lh: .98, fk: .92 }).map(([k, v]) => `--${k}:${v}`).join(';');
+const fullTitle = page === 'home' ? title : `${title} · Aram Aprahamian`;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{fullTitle}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="theme-color" content={c.bg}>
+  <meta property="og:type" content={type}>
+  <meta property="og:title" content={fullTitle}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:image" content={new URL(image, Astro.site)}>
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <script is:inline src="/home/app.js" defer></script>
+</head>
+<body data-page={page}>
+  <a class="skip" href="#pv">Skip to content</a>
+  <div id="frame" style={style} data-pane={c.pane} data-title={c.title} data-title-pos={c.titlePos} data-btn={c.btn} data-bar-tone={c.barTone} data-top={c.top} data-bottom={c.bottom} data-focus={String(c.focus)} data-skills={c.skills} data-progress={c.progress} data-trace={String(c.trace)}>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <header id="top"><a class="me" href="/">aram@apra</a></header>
+    <div id="pv" tabindex="-1">
+      <main id="site"><slot /></main>
+    </div>
+    <div id="cmd"><output id="cout"></output><form id="cform"><label for="cin">:</label><input id="cin" autocomplete="off" spellcheck="false" aria-label="Command"></form></div>
+    <div id="bot"></div><div id="crt" hidden></div><div id="grain" hidden></div>
+  </div>
+</body>
+</html>

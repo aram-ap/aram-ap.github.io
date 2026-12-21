@@ -1,0 +1,24 @@
+---
+import Frame from '../../layouts/Frame.astro';
+import Pane from '../../components/Pane.astro';
+import { getCollection } from 'astro:content';
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+<Frame page="projects" title="Projects" description="Everything Aram Aprahamian has built: flight computers for NASA RockSat-X, DareDevil, pyg-engine, tclock and more.">
+  <section class="sc on page"><div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">~</a><span>/</span><span>projects</span></nav>
+    <Pane name="ls -l ~/projects" focus>
+      <h2 id="h-projects">projects<em>from flight computers to game engines.</em></h2>
+      <p class="lede">{projects.length} projects, newest work first. Each has a write-up with how it works and what I did.</p>
+      <div class="led">
+        {projects.map(p => (
+          <a class="lr" href={`/projects/${p.id}/`}>
+            <h3>{p.data.title}</h3>
+            <p>{p.data.summary}</p>
+            <span class="dim">{p.data.role}, {p.data.year}{p.data.status === 'ongoing' ? ' · ongoing' : ''}</span>
+          </a>
+        ))}
+      </div>
+    </Pane>
+  </div></section>
+</Frame>
