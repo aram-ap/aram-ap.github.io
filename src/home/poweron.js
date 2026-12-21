@@ -46,25 +46,32 @@ const PowerOn = (() => {
   function at(t, L) { let j = 1; while (j < t.cum.length - 1 && t.cum[j] < L) j++; const k = U.clamp((L - t.cum[j - 1]) / (t.cum[j] - t.cum[j - 1] || 1), 0, 1); return [t.pts[j - 1][0] + (t.pts[j][0] - t.pts[j - 1][0]) * k, t.pts[j - 1][1] + (t.pts[j][1] - t.pts[j - 1][1]) * k]; }
 
   function start(o) {
-    if (live) return; W = o.ink; RED = o.red; K = o.bg; const root = o.root, rb = root.getBoundingClientRect();
+    if (live) return; W = o.ink; RED = o.red; K = o.bg; const root = o.root;
     const el = document.createElement('div'); el.className = 'po-overlay'; el.setAttribute('aria-hidden', 'true');
     const cv = document.createElement('canvas'); el.appendChild(cv);
     const sk = document.createElement('div'); sk.className = 'po-skip'; sk.textContent = 'any key to skip'; el.appendChild(sk);
     root.appendChild(el); el.style.background = 'transparent';
-    const vw = root.clientWidth, vh = root.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
-    cv.width = vw * dpr; cv.height = vh * dpr;
-    const ctx = cv.getContext('2d'), baked = document.createElement('canvas'); baked.width = cv.width; baked.height = cv.height;
-    const bx = baked.getContext('2d'), b = o.board, light = vw < 700, P = prep(b, light);
-    const rot = vw > vh && b.h > b.w, bw = rot ? b.h : b.w, bh = rot ? b.w : b.h;
-    const s = light ? Math.max(vw / bw, vh / bh) : Math.max(vw / bw, vh / bh) * .99;
+    const ctx = cv.getContext('2d'), baked = document.createElement('canvas'), bx = baked.getContext('2d'), b = o.board;
+    const light = root.clientWidth < 700, P = prep(b, light), doneT = [], doneP = [];
+    let vw, vh, dpr, rot, s, rb;
     const xf = c => { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.translate(vw / 2, vh / 2); c.scale(s, s); if (rot) c.rotate(-Math.PI / 2); c.translate(-b.w / 2, -b.h / 2); c.lineCap = c.lineJoin = 'round'; };
-    xf(bx); bx.strokeStyle = bx.fillStyle = W;
+    // measured again whenever the frame changes size (a new window still settling, a phone's address bar hiding), so the board never stretches
+    const layout = () => {
+      vw = root.clientWidth; vh = root.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2); rb = root.getBoundingClientRect();
+      cv.width = baked.width = Math.round(vw * dpr); cv.height = baked.height = Math.round(vh * dpr);
+      rot = vw > vh && b.h > b.w; const bw = rot ? b.h : b.w, bh = rot ? b.w : b.h;
+      s = Math.max(vw / bw, vh / bh) * (light ? 1 : .99);
+      xf(bx); bx.strokeStyle = bx.fillStyle = W;
+      for (const tr of doneT) { bx.lineWidth = tr.w; pathTo(bx, tr, tr.len + 1); }
+      for (const pd of doneP) U.pad(bx, pd.p);
+    };
+    layout();
     const font = o.font || 'monospace', fs = light ? 12 : 14;
     const lines = o.lines.length ? o.lines : [''], t0 = performance.now(); let skipAt = 0, raf = 0, ended = false;
     const todo = new Set(P.traces), padq = new Set(P.pads);
     const skip = e => { if (!skipAt) { skipAt = performance.now(); if (e && e.type === 'keydown' && e.key === ' ') e.preventDefault(); } };
     const evs = ['keydown', 'pointerdown', 'wheel', 'touchmove']; evs.forEach(n => addEventListener(n, skip, { passive: n !== 'keydown' }));
-    const cur = () => { const r = o.target && o.target.getBoundingClientRect(); return r && r.width ? { left: r.left - rb.left, top: r.top - rb.top, width: r.width, height: r.height } : { left: vw / 2, top: vh / 2, width: 12, height: 22 }; };
+    const cur = () => { rb = root.getBoundingClientRect(); const r = o.target && o.target.getBoundingClientRect(); return r && r.width ? { left: r.left - rb.left, top: r.top - rb.top, width: r.width, height: r.height } : { left: vw / 2, top: vh / 2, width: 12, height: 22 }; };
     function end() {
       if (ended) return; ended = true; cancelAnimationFrame(raf); evs.forEach(n => removeEventListener(n, skip)); live = null;
       el.remove(); o.onDone && o.onDone(false);
@@ -72,10 +79,11 @@ const PowerOn = (() => {
     function frame(now) {
       let t = Math.max(0, (now - t0) / 1000 * (o.speed || 1)), fade = 1;
       if (skipAt) { fade = 1 - (now - skipAt) / 220; if (fade <= 0) return end(); }
+      if (root.clientWidth !== vw || root.clientHeight !== vh || Math.min(devicePixelRatio || 1, 2) !== dpr) layout();
       if (t >= 2.65) return end(); el.style.background = t < 2.1 ? K : 'transparent';
       // bake finished geometry
-      for (const tr of todo) if (t >= tr.e) { bx.lineWidth = tr.w; pathTo(bx, tr, tr.len + 1); todo.delete(tr); }
-      for (const pd of padq) if (t >= pd.s + .16) { U.pad(bx, pd.p); padq.delete(pd); }
+      for (const tr of todo) if (t >= tr.e) { bx.lineWidth = tr.w; pathTo(bx, tr, tr.len + 1); todo.delete(tr); doneT.push(tr); }
+      for (const pd of padq) if (t >= pd.s + .16) { U.pad(bx, pd.p); padq.delete(pd); doneP.push(pd); }
       const push = U.clamp((t - 2.1) / .5, 0, 1), r = cur(), tx = r.left + r.width / 2, ty = r.top + r.height / 2;
       const z = 1 + easeIn(push) * 7, out = 1 - U.clamp((t - 2.28) / .34, 0, 1);
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, cv.width, cv.height);
