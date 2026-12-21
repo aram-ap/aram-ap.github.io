@@ -38,7 +38,8 @@ function subPage() { vars(); bars(); if ($('#sec')) $('#sec').textContent = loca
   if (!HOME) { subPage(); Sky.start(); document.body.classList.add('ready'); PV.focus({ preventScroll: true }); return; }
   render(); Sky.start(); document.body.classList.add('ready');
   const h = location.hash.slice(1);
-  if (h && h !== 'home') go(h, false);
+  if (new URLSearchParams(location.search).has('boot')) { history.replaceState(null, '', '/'); store.set('opened', 1); playOpening(); }
+  else if (h && h !== 'home') go(h, false);
   else if (!U.reduce() && state.opening !== 'none' && !store.get('opened')) { store.set('opened', 1); playOpening(); }
   PV.focus({ preventScroll: true });
 })();
