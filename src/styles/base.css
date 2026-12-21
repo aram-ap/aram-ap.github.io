@@ -81,12 +81,13 @@ button { cursor: pointer; }
 .panic { font: 15px/1.6 'Plex Mono', monospace; white-space: pre-wrap; color: var(--ink); }
 .panic b { color: var(--accent); font-weight: 600; }
 
-/* command line hints */
-#chint { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+/* command line hints: plain words, tap one to complete it */
+#chint { display: flex; gap: 0 2px; margin: -4px 0 2px -6px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+#chint::-webkit-scrollbar { display: none; }
 #chint:empty { display: none; }
-#chint button { font: inherit; font-size: 14px; color: var(--mu0); background: none; border: 1px solid var(--ln0); padding: 3px 10px; cursor: pointer; text-align: left; }
+#chint button { font: inherit; font-size: 14px; color: var(--mu0); background: none; border: 0; padding: 2px 6px; cursor: pointer; flex: none; }
 #chint button b { color: var(--ink0); font-weight: 600; }
-#chint button span { margin-left: 10px; opacity: .7; }
-#chint button:hover, #chint button.on { color: var(--bg0); background: var(--ink0); border-color: var(--ink0); }
-#chint button:hover b, #chint button.on b { color: var(--bg0); }
-@media (pointer: coarse) { #chint button { padding: 9px 12px; font-size: 15px; } }
+#chint button:hover { color: var(--ink0); }
+#chint button.on { color: var(--bg0); background: var(--ink0); }
+#chint button.on b { color: var(--bg0); }
+@media (pointer: coarse) { #chint button { padding: 6px 8px; font-size: 15px; } }

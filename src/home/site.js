@@ -144,9 +144,8 @@ function hintC(keep) {
   const box = $('#chint'), line = keep ? typed : (typed = cin.value); if (!keep) { hl = cands(line); hi = -1; }
   // a finished command needs no hint for itself
   if (hl.length === 1 && hl[0].v.trim() === line.trim().toLowerCase() && !hl[0].more) hl = [];
-  box.innerHTML = hl.map((c, i) => `<button type="button" role="option" tabindex="-1" data-i="${i}" aria-selected="${i === hi}" class="${i === hi ? 'on' : ''}"><b>${c.k.slice(0, c.n)}</b>${c.k.slice(c.n)}${c.d ? `<span>${c.d}</span>` : ''}</button>`).join('');
-  if (keep) return; cout.textContent = line.trim() ? '' : matchMedia('(pointer: coarse)').matches ? 'Tap a command, or type one.' : 'Tab completes   ↑ ↓ choose   Enter runs   Esc closes';
-  cout.hidden = !cout.textContent;
+  box.innerHTML = hl.map((c, i) => `<button type="button" role="option" tabindex="-1" data-i="${i}" aria-selected="${i === hi}" class="${i === hi ? 'on' : ''}"><b>${c.k.slice(0, c.n)}</b>${c.k.slice(c.n)}</button>`).join('');
+  if (keep) return; cout.textContent = ''; cout.hidden = true;
 }
 function fillC(c, run) { cin.value = c.v; if (run && !c.more) { runC(c.v); if (cmd.classList.contains('open')) hintC(); } else { hintC(); cin.focus(); } }
 $('#cform').onsubmit = e => { e.preventDefault(); if (hi >= 0 && hl[hi]) return fillC(hl[hi], true); cout.textContent = ''; runC(cin.value); if (!cmd.classList.contains('open')) return; const msg = cout.textContent; hintC(); if (msg) { cout.textContent = msg; cout.hidden = false; } };
@@ -163,5 +162,5 @@ cin.addEventListener('keydown', e => {
   if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hl.length) { e.preventDefault(); hi = hi < 0 ? (e.key === 'ArrowDown' ? 0 : hl.length - 1) : (hi + (e.key === 'ArrowDown' ? 1 : -1) + hl.length) % hl.length; hintC(true); cin.value = hl[hi].v; }
 });
 $('#chint').addEventListener('pointerdown', e => e.preventDefault()); // keep the keyboard up on phones
-$('#chint').addEventListener('click', e => { const b = e.target.closest('button'); if (b) fillC(hl[+b.dataset.i], true); });
+$('#chint').addEventListener('click', e => { const b = e.target.closest('button'); if (b) fillC(hl[+b.dataset.i]); });
 function playOpening() { PV.scrollTop = 0; sync(); if (state.opening === 'none') return; PowerOn.start({ board: BOARDS[state.opening], target: $('#cur'), lines: state.bootText ? BOOT : [], font: '"Plex Mono",monospace', frame: [36, 12, 36, 12], root: FR, ink: state.ink, red: state.accent, bg: state.bg, speed: state.openSpeed }); }
