@@ -63,8 +63,12 @@ const Sky = (() => {
   if(sc>.5&&sc<1.5){float pr=length(p)/P.z;if(pr<1.){cov=1.;vec3 N=vec3(p/P.z,sqrt(1.-pr*pr));float li=max(0.,dot(N,normalize(vec3(-.62,.58,.42))));vec2 s=vec2(atan(N.x,N.z)+T*.03,N.y);float b=fb(vec2(s.x*1.2,s.y*5.2)+fb(s*3.)*.7);L=.02+li*(.42+.95*b)*.9;L*=smoothstep(1.,.985,pr);t=smoothstep(.44,.6,b);}}
   else if(sc<2.5&&sc>1.5){vec2 k=u-vec2(P.x,P.y-P.z*2.);float rr=P.z*2.3,d=length(k)/rr,sd=1.-smoothstep(.2,.62,abs(k.x)/rr);float cl=fb(vec2(atan(k.x,k.y)*3.2+T*.02,d*7.)+fb(k*3.)*.8);
    if(d<1.){cov=1.;float li=smoothstep(.62,1.,d);L=li*(.1+.95*smoothstep(.3,.75,cl))*.62+exp((d-1.)*46.)*.6;L*=sd;}else{L=max(L*.6,exp(-(d-1.)*16.)*.62*sd);}t=smoothstep(.52,.68,cl);}
-  else if(sc>3.5&&sc<4.5){vec2 k=p/P.z;float a=.32;k=mat2(cos(a),-sin(a),sin(a),cos(a))*k;float r=length(k);vec2 e=vec2(k.x,k.y*4.2);float er=length(e),an=atan(e.y,e.x);float st=fb(vec2(er*5.-T*.05,an*1.6+er*1.5-T*.12));float far=smoothstep(-.05,.05,k.y),disc=max(max(smoothstep(.62,.8,er),smoothstep(.6,.72,r)),(1.-far)*smoothstep(.5,.66,r)*smoothstep(.5,.7,er))*(1.-smoothstep(1.1,2.1,er))*(.35+1.1*st)*(1.-.45*k.x);
-   float ring=exp(-abs(r-.62)*26.)*.9+exp(-abs(r-.72)*7.)*.35*(.4+st);float sh=1.-smoothstep(.55,.6,r);disc*=1.-far*(1.-smoothstep(.57,.63,r));float hide=(1.-far)*smoothstep(.12,.5,disc);L=max(L*(1.-sh),max(disc*.85,ring*smoothstep(.54,.6,r)*(1.-hide)));if(r<.95)cov=1.;t=smoothstep(1.,1.7,er);}
+  else if(sc>3.5&&sc<4.5){vec2 k=p/P.z;float a=.32;k=mat2(cos(a),-sin(a),sin(a),cos(a))*k;float r=length(k);vec2 e=vec2(k.x,k.y*4.2);float er=length(e),an=atan(e.y,e.x);float a2=an<0.?an+6.2832:an,st=mix(fb(vec2(er*5.-T*.05,a2*1.6+er*1.5-T*.12)),fb(vec2(er*5.-T*.05,an*1.6+er*1.5-T*.12)),.5+.5*cos(an));
+   float dens=smoothstep(.62,.8,er)*(1.-smoothstep(1.1,2.1,er))*(.35+1.1*st)*(1.-.45*k.x),far=smoothstep(-.08,.08,k.y);
+   float ring=exp(-abs(r-.62)*26.)*.9+exp(-abs(r-.72)*7.)*.35*(.4+st),sh=1.-smoothstep(.55,.6,r);
+   /* back to front: far half of the disk, the hole, the photon ring, then the near half of the disk over everything */
+   float bg=max(L*(1.-sh),dens*(1.-far*(1.-smoothstep(.57,.63,r)))*.85),fr=dens*(1.-far);
+   L=mix(max(bg,ring*smoothstep(.54,.6,r)),max(bg,fr*.85),smoothstep(.05,.45,fr));if(r<.95)cov=1.;t=smoothstep(1.,1.7,er);}
   else if(sc>4.5&&sc<5.5){for(int i=0;i<5;i++){float z=float(i),y=P.y+.22-z*.15*(.6+P.z)+(fb(vec2(u.x*(1.1+z*.22)+z*7.3+T*.014*(1.+z),z*3.1))-.5)*(.34+.06*z);if(u.y<y){cov=1.;float dp=(y-u.y);L=exp(-dp*(9.-z))*(.42+.12*z)+.03;t=step(3.5,z);}}}
   else if(sc>5.5&&sc<6.5){vec2 k=(u-vec2(P.x,P.y)*.6)/(P.z*2.6);k.x/=ba;vec2 s=k+.5;float b=0.;if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.)b=texture2D(B,vec2(s.x,1.-s.y)).r;float pu=pow(.5+.5*sin(length(p)*9.-T*1.1),6.);L=max(L*.5,b*(.2+.75*pu));if(b>.2)t=pu;}
   float mg=length(cc-M)/mn;L+=glow*.5*smoothstep(.34,0.,mg)*(.3+v)*step(.5,sc);
