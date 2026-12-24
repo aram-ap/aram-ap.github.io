@@ -53,6 +53,7 @@ const Sky = (() => {
   const SCN = { none: 0, planet: 1, horizon: 2, nebula: 3, hole: 4, dunes: 5, circuit: 6, stars: 7 }, MD = { halftone: 0, bayer8: 1, bayer4: 2, bayer2: 3, noise: 4, lines: 5, hatch: 6, ascii: 7, smooth: 8 };
   const fs = `precision highp float;uniform vec2 R,M;uniform float T,C,md,tones,gap,sc,bright,contr,neb,stars,glow,dim,acc,ba,soft;uniform vec3 P,ink,bg,ac;uniform vec3 Q[12];uniform sampler2D A,B;
   float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+  float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
   float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}float b4(vec2 a){return b2(.5*a)*.25+b2(a);}float b8(vec2 a){return b4(.5*a)*.25+b2(a);}
@@ -62,8 +63,8 @@ const Sky = (() => {
   if(sc>.5&&sc<1.5){float pr=length(p)/P.z;if(pr<1.){cov=1.;vec3 N=vec3(p/P.z,sqrt(1.-pr*pr));float li=max(0.,dot(N,normalize(vec3(-.62,.58,.42))));vec2 s=vec2(atan(N.x,N.z)+T*.03,N.y);float b=fb(vec2(s.x*1.2,s.y*5.2)+fb(s*3.)*.7);L=.02+li*(.42+.95*b)*.9;L*=smoothstep(1.,.985,pr);t=smoothstep(.44,.6,b);}}
   else if(sc<2.5&&sc>1.5){vec2 k=u-vec2(P.x,P.y-P.z*2.);float rr=P.z*2.3,d=length(k)/rr,sd=1.-smoothstep(.2,.62,abs(k.x)/rr);float cl=fb(vec2(atan(k.x,k.y)*3.2+T*.02,d*7.)+fb(k*3.)*.8);
    if(d<1.){cov=1.;float li=smoothstep(.62,1.,d);L=li*(.1+.95*smoothstep(.3,.75,cl))*.62+exp((d-1.)*46.)*.6;L*=sd;}else{L=max(L*.6,exp(-(d-1.)*16.)*.62*sd);}t=smoothstep(.52,.68,cl);}
-  else if(sc>3.5&&sc<4.5){vec2 k=p/P.z;float a=.32;k=mat2(cos(a),-sin(a),sin(a),cos(a))*k;float r=length(k);vec2 e=vec2(k.x,k.y*4.2);float er=length(e),an=atan(e.y,e.x);float st=fb(vec2(er*5.-T*.05,an*1.6+er*1.5-T*.12));float disc=smoothstep(.62,.8,er)*(1.-smoothstep(1.1,2.1,er))*(.35+1.1*st)*(1.-.45*k.x);
-   float ring=exp(-abs(r-.62)*26.)*.9+exp(-abs(r-.72)*7.)*.35*(.4+st);if(r<.6&&k.y>0.){disc=0.;}if(r<.58&&er<.62){L=0.;cov=1.;}else{L=max(L,max(disc*.85,ring*step(.58,r)));if(r<.95)cov=1.;}t=smoothstep(1.,1.7,er);}
+  else if(sc>3.5&&sc<4.5){vec2 k=p/P.z;float a=.32;k=mat2(cos(a),-sin(a),sin(a),cos(a))*k;float r=length(k);vec2 e=vec2(k.x,k.y*4.2);float er=length(e),an=atan(e.y,e.x);float st=fb(vec2(er*5.-T*.05,an*1.6+er*1.5-T*.12));float far=smoothstep(-.05,.05,k.y),disc=max(max(smoothstep(.62,.8,er),smoothstep(.6,.72,r)),(1.-far)*smoothstep(.5,.66,r)*smoothstep(.5,.7,er))*(1.-smoothstep(1.1,2.1,er))*(.35+1.1*st)*(1.-.45*k.x);
+   float ring=exp(-abs(r-.62)*26.)*.9+exp(-abs(r-.72)*7.)*.35*(.4+st);float sh=1.-smoothstep(.55,.6,r);disc*=1.-far*(1.-smoothstep(.57,.63,r));float hide=(1.-far)*smoothstep(.12,.5,disc);L=max(L*(1.-sh),max(disc*.85,ring*smoothstep(.54,.6,r)*(1.-hide)));if(r<.95)cov=1.;t=smoothstep(1.,1.7,er);}
   else if(sc>4.5&&sc<5.5){for(int i=0;i<5;i++){float z=float(i),y=P.y+.22-z*.15*(.6+P.z)+(fb(vec2(u.x*(1.1+z*.22)+z*7.3+T*.014*(1.+z),z*3.1))-.5)*(.34+.06*z);if(u.y<y){cov=1.;float dp=(y-u.y);L=exp(-dp*(9.-z))*(.42+.12*z)+.03;t=step(3.5,z);}}}
   else if(sc>5.5&&sc<6.5){vec2 k=(u-vec2(P.x,P.y)*.6)/(P.z*2.6);k.x/=ba;vec2 s=k+.5;float b=0.;if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.)b=texture2D(B,vec2(s.x,1.-s.y)).r;float pu=pow(.5+.5*sin(length(p)*9.-T*1.1),6.);L=max(L*.5,b*(.2+.75*pu));if(b>.2)t=pu;}
   float mg=length(cc-M)/mn;L+=glow*.5*smoothstep(.34,0.,mg)*(.3+v)*step(.5,sc);
@@ -78,7 +79,7 @@ const Sky = (() => {
   else o=L;
   float ti=acc<=0.?0.:step(th,clamp(t*acc*1.15,0.,1.));if(md>7.5)ti=t*acc;
   vec3 col=mix(ink,ac,ti);
-  o*=mix(1.,.16+.84*smoothstep(0.,.75,L),soft);if(cov<.5){float s=h(c+7.);if(s>1.-.0075*stars){float tw=.55+.45*sin(T*1.3+s*9000.);float so=md<.5?step(length(f-.5),.34):1.;if(o<.3){o=tw*so*max(dim,.25);col=ink;}}}
+  o*=mix(1.,.16+.84*smoothstep(0.,.75,L),soft);if(cov<.5){float s=hs(c+7.);if(s>1.-.0075*stars){float tw=.55+.45*sin(T*1.3+s*9000.);float so=md<.5?step(length(f-.5),.34):1.;if(o<.3){o=tw*so*max(dim,.25);col=ink;}}}
   for(int i=0;i<12;i++){if(Q[i].z<=0.)continue;vec2 k=abs(c-floor(Q[i].xy/C));float s=(k.x<.5||k.y<.5)?1.-(k.x+k.y)/(1.+7.*Q[i].z*clamp(5./C,.25,1.)):0.;if(s>0.){o=max(o,s);col=ink;}}
   gl_FragColor=vec4(mix(bg,col,clamp(o,0.,1.)),1.);}`;
   function tex(unit, c) { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); for (const [k, v] of [['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v]); }
